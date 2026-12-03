@@ -1,6 +1,6 @@
 import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
-import com.keel.app.buildlogic.libs
 import com.keel.app.buildlogic.library
+import com.keel.app.buildlogic.libs
 import com.keel.app.buildlogic.pathNamespace
 import com.keel.app.buildlogic.pluginId
 import org.gradle.api.Plugin

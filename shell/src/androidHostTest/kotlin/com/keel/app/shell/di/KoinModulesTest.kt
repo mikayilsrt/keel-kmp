@@ -1,10 +1,10 @@
 package com.keel.app.shell.di
 
 import androidx.lifecycle.SavedStateHandle
+import kotlin.test.Test
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.dsl.module
 import org.koin.test.verify.verify
-import kotlin.test.Test
 
 /**
  * Checks that every constructor dependency declared in the Koin graph can be resolved.

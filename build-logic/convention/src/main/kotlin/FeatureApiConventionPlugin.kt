@@ -1,5 +1,5 @@
-import com.keel.app.buildlogic.libs
 import com.keel.app.buildlogic.library
+import com.keel.app.buildlogic.libs
 import com.keel.app.buildlogic.pluginId
 import org.gradle.api.Plugin
 import org.gradle.api.Project
