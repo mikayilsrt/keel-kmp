@@ -2,6 +2,13 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     `kotlin-dsl`
+    alias(libs.plugins.ktlint)
+}
+
+// The convention plugins are linted too. `keel.lint` is defined here and cannot be applied here, so ktlint is applied directly.
+ktlint {
+    version.set("1.5.0")
+    ignoreFailures.set(false)
 }
 
 group = "com.keel.app.buildlogic"
@@ -24,6 +31,8 @@ dependencies {
     compileOnly(libs.composeCompiler.gradlePlugin)
     compileOnly(libs.ksp.gradlePlugin)
     compileOnly(libs.room.gradlePlugin)
+    compileOnly(libs.detekt.gradlePlugin)
+    compileOnly(libs.ktlint.gradlePlugin)
 }
 
 gradlePlugin {
@@ -56,5 +65,16 @@ gradlePlugin {
             id = "keel.android.application"
             implementationClass = "AndroidApplicationConventionPlugin"
         }
+        register("lint") {
+            id = "keel.lint"
+            implementationClass = "LintConventionPlugin"
+        }
+    }
+}
+
+tasks {
+    validatePlugins {
+        enableStricterValidation = true
+        failOnWarning = true
     }
 }
