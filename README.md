@@ -23,6 +23,7 @@ L'app d'exemple contient trois features :
 | Préférences | DataStore Preferences |
 | Tests | kotlin-test, kotlinx-coroutines-test, Turbine, fakes (pas de MockK) |
 | Build | Gradle Kotlin DSL, version catalog, convention plugins (`build-logic`), typesafe project accessors |
+| Qualité | ktlint (style `android_studio`), detekt 2.0 avec type resolution, Android Lint, CI GitHub Actions |
 
 Les versions sont centralisées dans [`gradle/libs.versions.toml`](gradle/libs.versions.toml).
 Android : minSdk 26, compileSdk/targetSdk 37. iOS : `iosArm64` et `iosSimulatorArm64`.
@@ -92,6 +93,7 @@ iosApp ─────┘          │                   └─> core:{designsys
 | `keel.feature.api` | Module api d'une feature |
 | `keel.feature.impl` | Module impl : Compose, Koin, core:ui, core:designsystem, core:navigation, son api, vérification des dépendances |
 | `keel.android.application` | Module `androidApp` (Kotlin intégré à AGP 9) |
+| `keel.lint` | ktlint + detekt et tâche `staticAnalysis`, appliqué d'office par `keel.kmp.library` et `keel.android.application` |
 
 ### Navigation et DI
 
@@ -186,6 +188,28 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -sdk iphonesimulator 
   réflexion JVM et n'est donc pas disponible en `commonTest`.
 - `@IgnoreOnAndroidHost` (dans `core:testing`) ignore un test commun sur l'Android host, où `android.os.Bundle` n'est
   qu'un stub. C'est le cas des tests qui dépendent de `SavedStateHandle.toRoute()` : ils s'exécutent quand même sur iOS.
+
+## Qualité du code
+
+```bash
+./gradlew staticAnalysis :build-logic:convention:check       # ktlint + detekt sur tous les modules et build-logic
+./gradlew ktlintFormat :build-logic:convention:ktlintFormat  # corrige automatiquement le formatage
+```
+
+- **ktlint** 1.5.0 (style `android_studio`) : règles dans [`.editorconfig`](.editorconfig), reprises de MUNICIPOL
+  (règles de wrapping de signature désactivées, comme dans Now in Android).
+- **detekt** 2.0 (config dans [`config/detekt/detekt.yml`](config/detekt/detekt.yml)) s'exécute **avec type
+  resolution** sur les compilations Android : `detektMainAndroid` (commonMain + androidMain) et `detektHostTestAndroid`
+  (commonTest + androidHostTest). Le code `iosMain` est analysé sans type resolution (`detektIosMainSourceSet`), car
+  detekt ne compile pas pour Kotlin/Native. La 1.23.x n'est pas utilisable : son compilateur embarqué ne lit pas Kotlin 2.4.
+- Interdits en prod (autorisés dans les tests et `core:testing`) : `!!`, `println`, `runBlocking`, `Thread.sleep`,
+  `android.util.Log`, `Dispatchers.X` en dur (passer par `AppDispatchers`). Interdits partout : MockK / Mockito,
+  commentaires `TODO` / `FIXME`.
+- Aucune baseline : le code est propre. Une exception ponctuelle se justifie par un `@Suppress("Règle")` commenté.
+
+La CI ([`.github/workflows/check.yml`](.github/workflows/check.yml)) s'exécute à chaque commit poussé sur une PR :
+job **Android** (build, tests host, Android Lint, schémas Room), job **iOS** (tests Kotlin/Native, build Xcode) et job
+**Quality** (ktlint + detekt).
 
 ## Ajouter une feature
 
