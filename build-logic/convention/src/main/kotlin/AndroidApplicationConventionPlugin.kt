@@ -16,6 +16,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply(libs.pluginId("android-application"))
         pluginManager.apply(libs.pluginId("compose-compiler"))
+        pluginManager.apply("keel.lint")
 
         extensions.configure<ApplicationExtension> {
             namespace = basePackage

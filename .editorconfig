@@ -1,0 +1,50 @@
+# Formatage partagé — piloté par ktlint (et respecté par Android Studio / IDEA).
+# S'applique à tous les modules et à build-logic.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{kt,kts}]
+max_line_length = 120
+ktlint_code_style = android_studio
+# Virgules finales : NON exigées (revenu sur la tentative précédente, cf. historique git). Le mode
+# « exige » déclenchait sur toute classe/fonction Compose multi-lignes existante (ex. un seul écran,
+# `AuthenticationScreen.kt`, portait ~25 violations à lui seul) — trop de bruit pour la valeur
+# apportée. `ij_kotlin_allow_trailing_comma*` restent à `true` (Android Studio peut continuer à en
+# ajouter au reformatage manuel) mais ktlint ne les exige ni ne les retire plus.
+ij_kotlin_allow_trailing_comma = true
+ij_kotlin_allow_trailing_comma_on_call_site = true
+ktlint_standard_trailing-comma-on-call-site = disabled
+ktlint_standard_trailing-comma-on-declaration-site = disabled
+# Règles de wrapping de SIGNATURE désactivées — à l'identique de Now in Android. Elles sont
+# opiniâtres et se battent avec le formateur d'Android Studio (le style choisi ci-dessus) : ce ne
+# sont pas des bonnes pratiques mais du bruit (elles représentaient ~56 % de la baseline ktlint).
+ktlint_standard_class-signature = disabled
+ktlint_standard_function-signature = disabled
+ktlint_standard_function-expression-body = disabled
+ktlint_standard_function-literal = disabled
+ktlint_standard_condition-wrapping = disabled
+ktlint_standard_binary-expression-wrapping = disabled
+ktlint_standard_chain-method-continuation = disabled
+ktlint_standard_multiline-loop = disabled
+# Noms de fonctions tolérés pour tests (backticks) et Compose (PascalCase @Composable) ;
+# la règle reste active pour flaguer les vrais mauvais noms.
+ktlint_function_naming_ignore_when_annotated_with = Test,ParameterizedTest,Composable
+# Imports wildcard autorisés — detekt désactive déjà WildcardImport (formatage délégué à ktlint,
+# cf. config/detekt/detekt.yml), donc laisser ktlint l'exiger créait une règle active nulle part
+# ailleurs dans le projet. Les écrans Compose importent couramment 15+ symboles de
+# androidx.compose.{foundation.layout,material3,runtime} : les épeler un par un est du bruit, pas
+# du signal (ces packages sont quasi-universels dans du code Compose, risque de collision négligeable).
+ktlint_standard_no-wildcard-imports = disabled
+
+[*.{yml,yaml,json}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false

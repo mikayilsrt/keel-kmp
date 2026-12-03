@@ -1,0 +1,156 @@
+# Config detekt 2.0 (plugin `dev.detekt`), empilée sur la config par défaut (buildUponDefaultConfig = true).
+# Ne surcharge que ce qui matérialise les conventions du projet. Reprise de MUNICIPOL, adaptée au KMP.
+#
+# EXÉCUTION : via `./gradlew staticAnalysis` (convention plugin `keel.lint`), qui lance par module :
+#   - detektMainAndroid      → commonMain + androidMain, AVEC type resolution (TR)
+#   - detektHostTestAndroid  → commonTest + androidHostTest, AVEC TR
+#   - detektIosMainSourceSet → iosMain, SANS TR (detekt ne compile pas pour Kotlin/Native : les règles TR y
+#                              sont sautées, les autres s'appliquent)
+#   - detektDebug            → :androidApp (module Android classique), AVEC TR
+# La tâche `detekt` simple n'est PAS utilisée : sans classpath, elle saute toute règle TR.
+#
+# Les règles « qualité de prod » à TR (ban !!, ban println/runBlocking/Thread.sleep, InjectDispatcher…) sont
+# EXCLUES des sources de test et de core:testing (outillage de test) : runBlocking, !!, Dispatchers explicites…
+# y sont légitimes.
+
+complexity:
+  active: true
+  CyclomaticComplexMethod:
+    allowedComplexity: 15
+  LongMethod:
+    allowedLines: 60
+    excludes: ['**/core/designsystem/**/component/**'] # un composant DS assemble souvent plusieurs variantes/états
+  LongParameterList:
+    allowedFunctionParameters: 7
+    allowedConstructorParameters: 8
+    ignoreDefaultParameters: true
+    excludes: ['**/core/designsystem/**/component/**'] # un composant DS expose légitimement plus d'axes (style, état, slots…)
+  TooManyFunctions:
+    active: false # modules Koin et écrans Compose en génèrent légitimement beaucoup
+
+coroutines:
+  active: true
+  GlobalCoroutineUsage:
+    active: true # interdit GlobalScope
+  InjectDispatcher: # TR : impose l'injection (AppDispatchers), pas Dispatchers.X en dur
+    active: true
+    dispatcherNames: ['IO', 'Default', 'Main', 'Unconfined']
+    excludes:
+      - '**/commonTest/**'
+      - '**/androidHostTest/**'
+      - '**/iosTest/**'
+      - '**/core/testing/**'
+      - '**/core/common/**/AppDispatchers.kt' # seule source autorisée des Dispatchers.X, injectée via Koin
+  RedundantSuspendModifier: # TR (prod uniquement)
+    active: true
+    excludes: ['**/commonTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/core/testing/**']
+  SuspendFunWithFlowReturnType: # TR (prod uniquement)
+    active: true
+    excludes: ['**/commonTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/core/testing/**']
+  SuspendFunSwallowedCancellation: # TR : un runCatching/try-catch dans une suspend fun avale la CancellationException
+    active: true
+    excludes: ['**/commonTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/core/testing/**']
+
+exceptions:
+  active: true
+  TooGenericExceptionCaught:
+    active: true # interdit catch(e: Exception) générique
+  SwallowedException:
+    active: true # interdit d'avaler une exception sans la relayer
+
+naming:
+  active: true
+  FunctionNaming:
+    active: false # possédé par ktlint (`function-naming`), pas de doublon
+  MatchingDeclarationName:
+    active: false # possédé par ktlint (`filename`), qui gère aussi les fichiers à plusieurs déclarations (Color.kt…)
+  TopLevelPropertyNaming:
+    active: false # les `val xxxModule = module {}` sont en camelCase volontairement
+
+style:
+  active: true
+  MagicNumber:
+    active: true
+    ignoreNumbers: ['-1', '0', '1', '2']
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+    ignoreAnnotation: true
+    ignoreEnums: true
+    excludes: ['**/commonTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/core/testing/**', '**/*Preview*.kt']
+  CanBeNonNullable: # TR : param/propriété nullable jamais null (prod uniquement)
+    active: true
+    excludes: ['**/commonTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/core/testing/**']
+  DataClassShouldBeImmutable:
+    active: true
+  UnusedPrivateFunction: # ignore les @Preview privés (sinon faux « code mort »)
+    active: true
+    ignoreAnnotated: ['Preview']
+  UnusedPrivateProperty:
+    active: true
+    ignoreAnnotated: ['Preview']
+  # Formatage → possédé par ktlint (pas de doublon detekt/ktlint) :
+  MaxLineLength:
+    active: false
+  NewLineAtEndOfFile:
+    active: false
+  WildcardImport:
+    active: false
+  ReturnCount:
+    max: 3
+  ForbiddenComment:
+    active: true
+    comments:
+      - reason: 'Un TODO ne doit pas être livré ; ouvrir un ticket.'
+        value: 'TODO'
+      - reason: 'FIXME interdit.'
+        value: 'FIXME'
+      - reason: 'STOPSHIP interdit.'
+        value: 'STOPSHIP'
+  ForbiddenImport:
+    active: true
+    forbiddenImports:
+      - value: 'io.mockk.**'
+        reason: 'Pas de mocks : utiliser les fakes de core:testing.'
+      - value: 'org.mockito.**'
+        reason: 'Pas de mocks : utiliser les fakes de core:testing.'
+  ForbiddenMethodCall: # TR (prod uniquement)
+    active: true
+    excludes: ['**/commonTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/core/testing/**']
+    methods:
+      - value: 'android.util.Log.d'
+        reason: 'Passer par une abstraction de log injectée, pas android.util.Log.'
+      - value: 'android.util.Log.e'
+        reason: 'Passer par une abstraction de log injectée.'
+      - value: 'android.util.Log.w'
+        reason: 'Passer par une abstraction de log injectée.'
+      - value: 'android.util.Log.i'
+        reason: 'Passer par une abstraction de log injectée.'
+      - value: 'android.util.Log.v'
+        reason: 'Passer par une abstraction de log injectée.'
+      - value: 'android.util.Log.wtf'
+        reason: 'Passer par une abstraction de log injectée.'
+      - value: 'android.util.Log.println'
+        reason: 'Passer par une abstraction de log injectée.'
+      - value: 'kotlinx.coroutines.runBlocking'
+        reason: 'Interdit hors tests ; coroutines structurées.'
+      - value: 'java.lang.Thread.sleep'
+        reason: 'Interdit ; utiliser delay() dans une coroutine.'
+      - value: 'kotlin.TODO'
+        reason: 'Pas de stub TODO("Not yet implemented") livré ; ouvrir un ticket.'
+      - value: 'kotlin.io.print'
+        reason: 'Pas de print ; passer par une abstraction de log injectée.'
+      - value: 'kotlin.io.println'
+        reason: 'Pas de println ; passer par une abstraction de log injectée.'
+
+potential-bugs:
+  active: true
+  UnsafeCallOnNullableType: # TR : interdit l'opérateur !! (prod uniquement)
+    active: true
+    excludes: ['**/commonTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/core/testing/**']
+  ElseCaseInsteadOfExhaustiveWhen: # TR : `when` exhaustif sur sealed/enum plutôt qu'un `else`
+    active: true
+  NullableToStringCall: # TR : "$nullable" produit la chaîne "null" (prod uniquement)
+    active: true
+    excludes: ['**/commonTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/core/testing/**']
+  CastToNullableType:
+    active: true

@@ -29,6 +29,13 @@ koin = "4.2.2"
 ktor = "3.6.0"
 turbine = "1.2.1"
 
+# Static analysis
+# detekt 2.0 : seule ligne dont le compilateur embarqué lit les métadonnées Kotlin 2.4 (la 1.23.x, figée sur
+# Kotlin 2.0.21, saute silencieusement les règles à type resolution). Alpha épinglée : bump en PR dédiée.
+detekt = "2.0.0-alpha.6"
+# Plugin ktlint-gradle ; le moteur ktlint est épinglé à part (keel.lint et build-logic).
+ktlintGradle = "14.2.0"
+
 [libraries]
 # Compose Multiplatform
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "composeMultiplatform" }
@@ -85,6 +92,8 @@ compose-gradlePlugin = { module = "org.jetbrains.compose:compose-gradle-plugin",
 composeCompiler-gradlePlugin = { module = "org.jetbrains.kotlin:compose-compiler-gradle-plugin", version.ref = "kotlin" }
 ksp-gradlePlugin = { module = "com.google.devtools.ksp:com.google.devtools.ksp.gradle.plugin", version.ref = "ksp" }
 room-gradlePlugin = { module = "androidx.room3:room3-gradle-plugin", version.ref = "androidx-room" }
+detekt-gradlePlugin = { module = "dev.detekt:detekt-gradle-plugin", version.ref = "detekt" }
+ktlint-gradlePlugin = { module = "org.jlleitschuh.gradle.ktlint:org.jlleitschuh.gradle.ktlint.gradle.plugin", version.ref = "ktlintGradle" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -95,3 +104,5 @@ compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "composeMu
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 room = { id = "androidx.room3", version.ref = "androidx-room" }
+detekt = { id = "dev.detekt", version.ref = "detekt" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }

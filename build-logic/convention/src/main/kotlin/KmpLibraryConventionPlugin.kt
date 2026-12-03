@@ -10,6 +10,7 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply(libs.pluginId("kotlin-multiplatform"))
         pluginManager.apply(libs.pluginId("android-kotlin-multiplatform-library"))
+        pluginManager.apply("keel.lint")
         configureKotlinMultiplatform()
         if (path.startsWith(":core:")) forbidDependenciesOnFeatures()
     }
