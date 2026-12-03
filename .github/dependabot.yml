@@ -1,0 +1,24 @@
+# Dependabot ouvre des PR de mise à jour, validées par la CI check.yml.
+# Le catalogue gradle/libs.versions.toml est partagé par le build principal et build-logic
+# (via from(files("../gradle/libs.versions.toml"))), donc l'écosystème gradle en "/" couvre les deux.
+version: 2
+updates:
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 8
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "chore(deps)"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "ci"
+    commit-message:
+      prefix: "chore(ci)"
