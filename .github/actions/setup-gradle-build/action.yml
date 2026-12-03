@@ -1,0 +1,29 @@
+name: Set up Gradle build
+description: JDK 21, cache Gradle et mémoire adaptée aux runners CI (à appeler après actions/checkout).
+
+runs:
+  using: composite
+  steps:
+    # Zulu 21 : le daemon Gradle exige un JVM 21 Azul (gradle/gradle-daemon-jvm.properties).
+    # Fournir le bon vendor évite que Gradle télécharge son propre JDK à chaque run.
+    - name: Set up JDK 21
+      uses: actions/setup-java@v5
+      with:
+        java-version: '21'
+        distribution: 'zulu'
+
+    # Cache Gradle (dépendances, build cache, configuration cache) et validation du wrapper
+    # (gradle-wrapper.jar comparé aux checksums officiels).
+    - name: Set up Gradle
+      uses: gradle/actions/setup-gradle@v5
+
+    # Le gradle.properties du projet demande 4 Go pour Gradle + 3 Go pour le daemon Kotlin, trop
+    # pour un runner standard (~7 Go de RAM). Le gradle.properties de GRADLE_USER_HOME est
+    # prioritaire sur celui du projet, qu'on ne modifie donc pas (le check Room repose sur un
+    # arbre de travail propre).
+    - name: Configure Gradle memory for CI
+      shell: bash
+      run: |
+        mkdir -p ~/.gradle
+        echo "org.gradle.jvmargs=-Xmx3072m -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8" >> ~/.gradle/gradle.properties
+        echo "kotlin.daemon.jvmargs=-Xmx2048m" >> ~/.gradle/gradle.properties
