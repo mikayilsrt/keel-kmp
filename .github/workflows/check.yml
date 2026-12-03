@@ -1,0 +1,151 @@
+name: Check (build + tests + lint)
+
+# Garde-fou bloquant exécuté sur chaque commit poussé dans une PR ouverte :
+#   - android : build debug, tests Android host de tous les modules, Android Lint, schémas Room
+#   - ios     : tests Kotlin/Native (iosSimulatorArm64) et build de l'app Xcode pour le simulateur
+#
+# Les commandes sont celles de la section « Vérifications » du README : un job vert ici
+# garantit que `./gradlew allTests` et les builds Android / iOS passent sur un clone propre.
+
+on:
+  # Pas de filtre `branches:` : on veut ce garde-fou sur toute PR, quelle que soit sa base
+  # (branche de feature ou main). Les événements par défaut (opened, synchronize, reopened)
+  # relancent la CI à chaque nouveau commit poussé sur la PR.
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Un nouveau commit sur la même PR annule le run précédent, devenu obsolète.
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android (build, tests host, lint, schémas Room)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      # Zulu 21 : le daemon Gradle exige un JVM 21 Azul (gradle/gradle-daemon-jvm.properties).
+      # Fournir le bon vendor évite que Gradle télécharge son propre JDK à chaque run.
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          java-version: '21'
+          distribution: 'zulu'
+
+      # Cache Gradle (dépendances, build cache, configuration cache) et validation du wrapper
+      # (gradle-wrapper.jar comparé aux checksums officiels).
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      # Le gradle.properties du projet demande 4 Go pour Gradle + 3 Go pour le daemon Kotlin, trop
+      # pour un runner standard (~7 Go de RAM). Le gradle.properties de GRADLE_USER_HOME est
+      # prioritaire sur celui du projet, qu'on ne modifie donc pas (le check Room repose sur un
+      # arbre de travail propre).
+      - name: Configure Gradle memory for CI
+        run: |
+          mkdir -p ~/.gradle
+          echo "org.gradle.jvmargs=-Xmx3072m -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8" >> ~/.gradle/gradle.properties
+          echo "kotlin.daemon.jvmargs=-Xmx2048m" >> ~/.gradle/gradle.properties
+
+      # `--continue` : un module en échec ne masque pas les erreurs des autres, tout remonte en un
+      # seul run. `lintDebug` sur :androidApp analyse aussi les modules dont l'app dépend.
+      - name: Build, tests Android host et Android Lint
+        run: |
+          ./gradlew --continue \
+            :androidApp:assembleDebug \
+            testAndroidHostTest \
+            :androidApp:lintDebug
+
+      # KSP réexporte les schémas Room pendant la compilation. Une entité ou un DAO modifié sans
+      # bump de version fait diverger le JSON de la version courante ; un bump de version produit
+      # un nouveau JSON non commité. Dans les deux cas le schéma (et la migration) doit être commité.
+      - name: Vérifier que les schémas Room sont à jour
+        run: |
+          changes="$(git status --porcelain -- '**/schemas/**')"
+          if [ -n "$changes" ]; then
+            echo "::error::Schémas Room non commités. Commitez les fichiers ci-dessous (et la Migration associée si la version a changé) :"
+            echo "$changes"
+            git --no-pager diff -- '**/schemas/**'
+            exit 1
+          fi
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: android-reports
+          path: |
+            **/build/reports/tests/
+            **/build/reports/lint-results-*.html
+            **/build/reports/lint-results-*.sarif
+            **/build/reports/lint-results-*.xml
+          if-no-files-found: ignore
+
+  ios:
+    name: iOS (tests Kotlin/Native, build Xcode)
+    # Runner macOS arm64 : nécessaire pour la cible iosSimulatorArm64 et pour xcodebuild.
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          java-version: '21'
+          distribution: 'zulu'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      # Toolchain et dépendances Kotlin/Native (~1 Go) : téléchargées une fois par version du
+      # catalogue au lieu d'à chaque run.
+      - name: Cache Kotlin/Native
+        uses: actions/cache@v5
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: konan-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Configure Gradle memory for CI
+        run: |
+          mkdir -p ~/.gradle
+          echo "org.gradle.jvmargs=-Xmx3072m -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8" >> ~/.gradle/gradle.properties
+          echo "kotlin.daemon.jvmargs=-Xmx2048m" >> ~/.gradle/gradle.properties
+
+      # Lance les tests communs sur iOS, y compris ceux ignorés sur l'Android host
+      # (@IgnoreOnAndroidHost, cf. README).
+      - name: Tests Kotlin/Native (iosSimulatorArm64)
+        run: ./gradlew --continue iosSimulatorArm64Test
+
+      # La phase « Compile Kotlin Framework » du projet Xcode appelle elle-même
+      # `:shell:embedAndSignAppleFrameworkForXcode`. Pas de signature pour un build simulateur.
+      - name: Build iosApp (simulateur)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project iosApp/iosApp.xcodeproj \
+            -scheme iosApp \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: ios-reports
+          path: '**/build/reports/tests/'
+          if-no-files-found: ignore
