@@ -8,8 +8,8 @@ import com.keel.app.feature.settings.api.SettingsRoute
 import com.keel.app.shell.generated.resources.Res
 import com.keel.app.shell.generated.resources.destination_home
 import com.keel.app.shell.generated.resources.destination_settings
-import org.jetbrains.compose.resources.StringResource
 import kotlin.reflect.KClass
+import org.jetbrains.compose.resources.StringResource
 
 /** Destinations shown in the bottom bar. */
 internal enum class TopLevelDestination(

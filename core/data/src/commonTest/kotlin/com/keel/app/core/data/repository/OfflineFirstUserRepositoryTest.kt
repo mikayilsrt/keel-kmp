@@ -5,15 +5,15 @@ import com.keel.app.core.common.AppDispatchers
 import com.keel.app.core.database.dao.UserDao
 import com.keel.app.core.database.model.UserEntity
 import com.keel.app.core.model.User
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 class OfflineFirstUserRepositoryTest {
 
