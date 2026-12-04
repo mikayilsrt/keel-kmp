@@ -26,7 +26,7 @@ kotlinx-serialization = "1.13.0"
 
 # Third party
 koin = "4.2.2"
-ktor = "3.6.0"
+ktor = "3.6.2"
 turbine = "1.2.1"
 
 # Static analysis
