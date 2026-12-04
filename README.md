@@ -26,7 +26,7 @@ L'app d'exemple contient trois features :
 | Qualité | ktlint (style `android_studio`), detekt 2.0 avec type resolution, Android Lint, CI GitHub Actions |
 
 Les versions sont centralisées dans [`gradle/libs.versions.toml`](gradle/libs.versions.toml).
-Android : minSdk 26, compileSdk/targetSdk 37. iOS : `iosArm64` et `iosSimulatorArm64`.
+Android : minSdk 26, compileSdk 37.1, targetSdk 37. iOS : `iosArm64` et `iosSimulatorArm64`.
 
 ## Architecture
 

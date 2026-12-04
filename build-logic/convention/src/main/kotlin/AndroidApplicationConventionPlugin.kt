@@ -1,6 +1,7 @@
 import com.android.build.api.dsl.ApplicationExtension
 import com.keel.app.buildlogic.KeelJvmTarget
 import com.keel.app.buildlogic.basePackage
+import com.keel.app.buildlogic.fromCatalog
 import com.keel.app.buildlogic.libs
 import com.keel.app.buildlogic.pluginId
 import com.keel.app.buildlogic.version
@@ -20,7 +21,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
 
         extensions.configure<ApplicationExtension> {
             namespace = basePackage
-            compileSdk = libs.version("android-compileSdk").toInt()
+            compileSdk { fromCatalog(libs) }
             defaultConfig {
                 applicationId = basePackage
                 minSdk = libs.version("android-minSdk").toInt()
