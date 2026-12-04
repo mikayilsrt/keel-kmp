@@ -1,6 +1,10 @@
 # Dependabot ouvre des PR de mise à jour, validées par la CI check.yml.
 # Le catalogue gradle/libs.versions.toml est partagé par le build principal et build-logic
 # (via from(files("../gradle/libs.versions.toml"))), donc l'écosystème gradle en "/" couvre les deux.
+#
+# Groupes : les dépendances qui évoluent ensemble arrivent dans une seule PR, pour que la CI valide la
+# combinaison réelle plutôt que chaque bump isolément. Les montées majeures restent en PR dédiée
+# (update-types minor/patch), tout comme ce qui n'appartient à aucun groupe (AGP, detekt, ktor...).
 version: 2
 updates:
   - package-ecosystem: "gradle"
@@ -12,8 +16,29 @@ updates:
       - "dependencies"
     commit-message:
       prefix: "chore(deps)"
+    groups:
+      # KSP est compilé contre l'API du compilateur Kotlin : les deux se valident ensemble.
+      kotlin:
+        patterns:
+          - "org.jetbrains.kotlin*"
+          - "com.google.devtools.ksp*"
+        update-types: ["minor", "patch"]
+      # Compose Multiplatform et les forks JetBrains de lifecycle/navigation sortent en phase.
+      compose:
+        patterns:
+          - "org.jetbrains.compose*"
+          - "org.jetbrains.androidx*"
+        update-types: ["minor", "patch"]
+      androidx:
+        patterns:
+          - "androidx*"
+        update-types: ["minor", "patch"]
   - package-ecosystem: "github-actions"
-    directory: "/"
+    # "/" ne couvre que .github/workflows : l'action composite (setup-gradle-build) doit être listée
+    # explicitement, sinon setup-java et setup-gradle ne sont jamais mis à jour.
+    directories:
+      - "/"
+      - "/.github/actions/*"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
@@ -22,3 +47,7 @@ updates:
       - "ci"
     commit-message:
       prefix: "chore(ci)"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
