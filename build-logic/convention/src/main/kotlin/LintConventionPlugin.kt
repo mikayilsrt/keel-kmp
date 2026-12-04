@@ -21,6 +21,9 @@ class LintConventionPlugin : Plugin<Project> {
 
         tasks.withType<Detekt>().configureEach {
             reports.sarif.required.set(true)
+            // Since detekt 2.0.0-alpha.7 the type-resolved tasks pick up generated source dirs registered on the
+            // compilation (Compose Resources accessors, KSP output...). Generated code is not ours to lint.
+            exclude { it.file.path.contains("${java.io.File.separator}build${java.io.File.separator}") }
         }
 
         extensions.configure<KtlintExtension> {

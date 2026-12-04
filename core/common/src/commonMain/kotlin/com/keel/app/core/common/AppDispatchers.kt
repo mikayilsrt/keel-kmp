@@ -1,3 +1,7 @@
+// `kotlinx.coroutines.IO` is required on Kotlin/Native (Dispatchers.IO is an extension there) but resolves to
+// the JVM member during detekt's Android type resolution, hence a false-positive UnusedImport.
+@file:Suppress("UnusedImport")
+
 package com.keel.app.core.common
 
 import kotlinx.coroutines.CoroutineDispatcher
