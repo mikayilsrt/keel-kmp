@@ -7,7 +7,8 @@ composeMultiplatform = "1.12.1"
 composeMaterial3 = "1.9.0"
 
 # Android SDK
-android-compileSdk = "37"
+# Peut porter un niveau d'API mineur (37.1) : requis par Compose Multiplatform 1.13 / AndroidX récents.
+android-compileSdk = "37.1"
 android-targetSdk = "37"
 android-minSdk = "26"
 

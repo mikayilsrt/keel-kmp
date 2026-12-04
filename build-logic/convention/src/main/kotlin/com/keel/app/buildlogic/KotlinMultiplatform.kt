@@ -19,7 +19,7 @@ internal fun Project.configureKotlinMultiplatform() {
     extensions.configure<KotlinMultiplatformExtension> {
         (this as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryTarget> {
             namespace = pathNamespace
-            compileSdk = libs.version("android-compileSdk").toInt()
+            compileSdk { fromCatalog(libs) }
             minSdk = libs.version("android-minSdk").toInt()
             compilerOptions {
                 jvmTarget.set(KeelJvmTarget)
