@@ -32,7 +32,7 @@ turbine = "1.2.1"
 # Static analysis
 # detekt 2.0 : seule ligne dont le compilateur embarqué lit les métadonnées Kotlin 2.4 (la 1.23.x, figée sur
 # Kotlin 2.0.21, saute silencieusement les règles à type resolution). Alpha épinglée : bump en PR dédiée.
-detekt = "2.0.0-alpha.6"
+detekt = "2.0.0-alpha.7"
 # Plugin ktlint-gradle ; le moteur ktlint est épinglé à part (keel.lint et build-logic).
 ktlintGradle = "14.2.0"
 
