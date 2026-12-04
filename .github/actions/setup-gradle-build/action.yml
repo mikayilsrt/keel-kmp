@@ -7,7 +7,7 @@ runs:
     # Zulu 21 : le daemon Gradle exige un JVM 21 Azul (gradle/gradle-daemon-jvm.properties).
     # Fournir le bon vendor évite que Gradle télécharge son propre JDK à chaque run.
     - name: Set up JDK 21
-      uses: actions/setup-java@v5
+      uses: actions/setup-java@v6
       with:
         java-version: '21'
         distribution: 'zulu'
@@ -15,7 +15,7 @@ runs:
     # Cache Gradle (dépendances, build cache, configuration cache) et validation du wrapper
     # (gradle-wrapper.jar comparé aux checksums officiels).
     - name: Set up Gradle
-      uses: gradle/actions/setup-gradle@v5
+      uses: gradle/actions/setup-gradle@v6
 
     # Le gradle.properties du projet demande 4 Go pour Gradle + 3 Go pour le daemon Kotlin, trop
     # pour un runner standard (~7 Go de RAM). Le gradle.properties de GRADLE_USER_HOME est
