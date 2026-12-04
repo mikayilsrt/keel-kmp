@@ -1,8 +1,8 @@
 [versions]
 # Build
 agp = "9.4.1"
-kotlin = "2.4.20"
-ksp = "2.3.12"
+kotlin = "2.4.21"
+ksp = "2.3.14"
 composeMultiplatform = "1.12.1"
 composeMaterial3 = "1.9.0"
 
@@ -22,7 +22,7 @@ androidx-sqlite = "2.7.1"
 
 # Kotlin libraries
 kotlinx-coroutines = "1.11.0"
-kotlinx-serialization = "1.11.0"
+kotlinx-serialization = "1.13.0"
 
 # Third party
 koin = "4.2.2"
