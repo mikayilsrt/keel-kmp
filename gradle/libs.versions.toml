@@ -3,8 +3,8 @@
 agp = "9.4.1"
 kotlin = "2.4.21"
 ksp = "2.3.14"
-composeMultiplatform = "1.12.1"
-composeMaterial3 = "1.9.0"
+composeMultiplatform = "1.13.0"
+composeMaterial3 = "1.13.0"
 
 # Android SDK
 # Peut porter un niveau d'API mineur (37.1) : requis par Compose Multiplatform 1.13 / AndroidX récents.
@@ -17,7 +17,7 @@ androidx-activity = "1.13.0"
 androidx-core = "1.19.1"
 androidx-datastore = "1.3.0"
 androidx-lifecycle = "2.11.0"
-androidx-navigation = "2.9.2"
+androidx-navigation = "2.10.0"
 androidx-room = "3.0.3"
 androidx-sqlite = "2.7.1"
 
